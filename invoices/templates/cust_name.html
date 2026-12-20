@@ -1,0 +1,18 @@
+{%extends "D:\env_billing\invoices\templates\base.html"%}
+    //it will extend the base.html file and will use the content block of base.html file
+
+{% block content %}
+    <h1>Customer Name: {{customer_name}}</h1>
+    <h2>Invoice Total: {{invoice_total}}</h2>
+ 
+{% for invoice in all_invoices %}
+    <p> Invoice {{invoice.number}} - {{invoice.customer}} - {{customer.amount}}
+    {%endfor}
+
+    {% if invoice.amount > 7000 %}
+        <p>This is a large amount<p>
+    {%else%}
+        <p>This is a regular invoice <p>
+    {% endif %}
+{% endfor %}
+{% endblock %}   

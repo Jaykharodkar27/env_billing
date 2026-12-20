@@ -1,0 +1,195 @@
+cource link-> https://youtu.be/ICAwIO38KpM?si=juy2PMVcNuHpVWSL
+
+step-1
+create a box
+python -m venv venv
+
+step-2
+inside a box
+venv\Scripts\activate.bat
+
+step-3
+install django
+pip install django
+
+step-4
+verification 
+pip -m django --version
+
+-----------------------------------------------------------------------------------
+step 5
+creating project
+cmd->    django-admin startproject mysite .       ->whenever you use this cmd always use (.) otherwise it will create duplicate folder while running this cmd again.
+django-admin  -> helping tool available with django
+startproject ->new project building
+mysite -> name of project
+. ->at this location
+
+step 6
+to run project
+*manage.py -> help to control the complete project
+
+
+*settings.py  ->this help to define which database is to use,which app is runnig ,at what timezone , and language
+
+*ursl.py -> it will direct to the web location
+
+*asgi.py& wsgi.py ->work while we make our website live (do not touch this)
+
+*__init__.py  ->this define that this contain only python file
+
+
+step 7
+create an app(name->invoices)
+cmd ->python manage.py startapp invoices
+
+*models.py ->it defines what content the app have like date ,customername ,total amount
+            django will read this file and create a table in database.
+
+*admin.py ->help to provide the internal data
+just search websitename/admin
+
+*migration folder -> this will inform django that changes done in models.py like adding new column in table etc.
+
+***goto mysite>settings.py>INSTALLED APP and add your app name in string format 'invoices' and (,) at the end 
+
+
+***URLs and views
+url routing -> matches to the right page that it demands.
+views -> returns the demanded page by urls.
+
+*url routing  ->that read web address and redirect to specific location.
+
+*path() -> entry routing code for every page like home page,admin page.
+  syntax  -> urlpatterns = [
+                path('address/', view_function, name='nickname'),
+             ]
+
+*views_function ->this is the function define in views.py
+ex-> path('home', views.home, name='home')
+*url take request and views show the output. 
+
+*template view  -> a django built in that help to provide html template whenever anyone requestfor it through location.
+                   import this ->
+    from django.views.generic import TemplateView, ListView, DetailView 
+
+    ex -> class HomepageView(TemplateView):
+            template_name = 'invoices/home.html'
+
+    to connect to urls just write ->
+            path('home/', views.HomepageView.as_view(),name'home'),
+            
+
+
+*learning path->
+        template->template inheritance->static files->organization
+
+
+*template->ayse html file jisme django template language (DTL) me likha jata hai.
+           only contain html file.
+1.variable->this is a empty space which is filled with data by django before sending to the browser.
+        syntax-> {{ variable_name}}
+        *render function -> that send view data to template.
+                    only available in django.
+                    contain 3 thing->
+                                1.request
+                                2.template name
+                                3.directory to send data
+
+                in invoice/views.py->
+                        from  django.shortcuts import render
+
+                        def show_invoice(request):
+                                data ={
+                                        'customer_name':"Jay",
+                                        'invoice_total':2000,
+                                }
+                                return render(request, "template/invoice_list.html",data)
+                
+                it will do 2 things in 1 step->
+                        1. go to template file then find blank spaces and fill them through DTL.
+                        2. return http response with a finished html inside without importing.
+
+2.Tags-> how do you add logic in Django.
+        syntx-> {% tag %}
+                {%endtag%}
+                eg-> for loop and if
+
+        *in template/views.py->
+                def show_invoices(request):
+                {
+                        'all_invoices':[
+                                {'number':1,'customer':'Rahul', 'amount':1400},
+                                {'number':2,'customer':'Raj', 'amount':2400},
+                                {'number':3,'customer':'Ram', 'amount':3400},
+                        ]
+                }
+
+        *in templates/cust_name.html->
+                   <body>
+                        {% for invoice in all_invoices %}
+                        <p> Invoice {{invoice.number}} - {{invoice.customer}} - {{customer.amount}}
+                        {%endfor}
+
+                        {% if invoice.amount > 7000 %}
+                                <p>This is a large amount<p>
+                        {%else%}
+                                <p>This is a regular invoice <p>
+                        {% endif %}
+                   </body>  
+
+3. Filters-> it will change the appearance of data like uppercase, lowercase, date number to string.
+        syntax-> {{variable | filter_name}}
+        ex -> {{variable_name | upper}}
+              {{variable_name | lower}}
+              {{variable_name | date :"D M Y"}}
+
+                from 2020-01-01 -> 01 jan 2020
+
+
+ 
+*TEMPLATE INHERITANCE-> creating a master html file base.html have common structure that is shared by all pages. structures like navigation,header,footer,css link,overall layout.
+        {{% block nameofcontent %}}-> it is a template tag of django.
+                                      it will mark the content that its clide will fille the pages.
+
+        eg-> in cust_name.html
+        *{%extends "D:\env_billing\invoices\templates\base.html"%}
+        //it will extend the base.html file and will use the content block of base.html file
+
+        {% block content %}
+                <h1>Customer Name: {{customer_name}}</h1>
+                <h2>Invoice Total: {{invoice_total}}</h2>
+        {% endblock %}    
+        {% for invoice in all_invoices %}
+                <p> Invoice {{invoice.number}} - {{invoice.customer}} - {{customer.amount}}
+        {%endfor}
+
+        {% if invoice.amount > 7000 %}
+                <p>This is a large amount<p>
+        {%else%}
+                <p>This is a regular invoice <p>
+        {% endif %}
+        {% endblock %}
+
+*STATIC PAGES-> that do not change whenever user enter and work on the website.
+             -> add these file in a folder and give it to django.
+             -> eg-> css files
+             ->{%load static%} ->this is a django tag that load static file into another file.
+             -> also inside base.html head tag use <link rel="stylesheet" href="{% static 'D:\env_billing\invoices\static\static.css' %}">
+
+**model ->it is like a form use to take data from user. 
+          that have fields like name, age,mob number ,blood group.
+        *refer invoices/templates/models.py 
+                
+
+**migrartion -> it is auto created file by Django.
+                it contain instruction that change the database so that it matches our model.
+                whenever you create new model or change existing model migration file will be auto created then Django will read and apply to the database.  
+        *use these commands whenever change in model is done.
+                1. python manage.py makemigration
+                2. python manage.py migrate
+        *refer invoices/templates/models.py
+
+**ORM -> It is a middle man between python and sql.
+         it convert python to sql for database and sql to python for you.
+         when you call any python function it will map python model to database and ORM will translate it in database language and give the output to you.
